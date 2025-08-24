@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Employee Attendance System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 8px 0;
+      width: 95%;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #markInBtn {
+      background-color: #2ecc71;
+    }
+    #markInBtn:hover {
+      background-color: #27ae60;
+    }
+    #markOutBtn {
+      background-color: #e74c3c;
+    }
+    #markOutBtn:hover {
+      background-color: #c0392b;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      text-align: left;
+      border-left: 4px solid #3498db;
+    }
+    .clock {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+    }
+    .employee-list {
+      margin: 15px 0;
+      text-align: left;
+    }
+    .employee-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .employee-info {
+      flex: 1;
+    }
+    .employee-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .employee-details {
+      font-size: 12px;
+      color: #7f8c8d;
+    }
+    .employee-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ecf0f1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 10px;
+      font-weight: bold;
+      position: relative;
+    }
+    .status-circle.active {
+      background: conic-gradient(#2ecc71 0%, #2ecc71 0%, #ecf0f1 0%);
+    }
+    .status-circle.inactive {
+      background: conic-gradient(#e74c3c 0%, #e74c3c 0%, #ecf0f1 0%);
+    }
+    .status-circle::before {
+      content: '';
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: white;
+    }
+    .status-time {
+      position: relative;
+      font-size: 10px;
+    }
+    .status-salary {
+      background: #f0f8ff;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      min-width: 70px;
+      text-align: center;
+    }
+    .highlight {
+      font-weight: bold;
+      color: #e74c3c;
+    }
+    .live-tracker {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f0f8ff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .time-box, .salary-box {
+      text-align: center;
+      padding: 10px;
+    }
+    .time-value, .salary-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+    .time-label, .salary-label {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-top: 5px;
+    }
+    .current-status {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .status-in {
+      color: #2ecc71;
+    }
+    .status-out {
+      color: #e74c3c;
+    }
+    .progress-container {
+      width: 100%;
+      height: 10px;
+      background: #ecf0f1;
+      border-radius: 5px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #2ecc71;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .employee-mark-out {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .employee-mark-out:hover {
+      background-color: #c0392b;
+    }
+    .employee-mark-in {
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .employee-mark-in:hover {
+      background-color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>👨‍💼 Employee Attendance System</h1>
+
+    <div class="clock" id="clock">00:00:00</div>
+
+    <!-- Employee Management Section -->
+    <h2>➕ Add New Employee</h2>
+    <input type="text" id="name" placeholder="Employee Name" />
+    <input type="number" id="salaryPerHour" placeholder="Salary per Hour (₹)" min="0" step="0.01" />
+    <input type="number" id="minimumHours" placeholder="Minimum Hours (per day)" min="0" max="24" step="0.5" />
+    <button onclick="addEmployee()">➕ Add Employee</button>
+
+    <hr>
+
+    <!-- Attendance Section -->
+    <h2>📝 Mark Attendance</h2>
+    <select id="employeeSelect">
+      <option value="">🔽 Select Employee</option>
+    </select>
+    <button id="markInBtn" onclick="markIn()">🟢 Mark IN</button>
+    <button id="markOutBtn" onclick="markOut()">🔴 Mark OUT</button>
+
+    <!-- Live Tracker -->
+    <div class="live-tracker" id="liveTracker" style="display: none;">
+      <div class="time-box">
+        <div class="time-value" id="timeValue">00:00:00</div>
+        <div class="time-label">TIME WORKED</div>
+      </div>
+      <div class="salary-box">
+        <div class="salary-value" id="salaryValue">₹0.00</div>
+        <div class="salary-label">EARNED TODAY</div>
+      </div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="current-status" id="currentStatus"></div>
+
+    <!-- Current Day Summary -->
+    <div class="result" id="result">
+      <strong>Today's Summary</strong><br/>
+      Select an employee and mark attendance to see details.
+    </div>
+
+    <!-- Employee List -->
+    <h2>👥 Employee List</h2>
+    <div class="employee-list" id="employeeList"></div>
+  </div>
+
+  <script>
+    // In-memory database for demonstration
+    let employees = JSON.parse(localStorage.getItem('employees')) || [];
+    let attendanceRecords = JSON.parse(localStorage.getItem('attendance')) || [];
+    let liveTimerInterval = null;
+    let currentInTime = null;
+    let currentEmployee = null;
+    let employeeTimers = {};
+
+    // ⏱️ Real-time Clock
+    function updateClock() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('en-IN', { hour12: false });
+      document.getElementById("clock").textContent = timeString;
+      setTimeout(updateClock, 1000);
+    }
+    updateClock();
+
+    // ⬇️ Load Employees in Dropdown and List
+    function loadEmployees() {
+      const select = document.getElementById("employeeSelect");
+      const list = document.getElementById("employeeList");
+      
+      // Clear existing options
+      select.innerHTML = '<option value="">🔽 Select Employee</option>';
+      list.innerHTML = '';
+      
+      if (employees.length === 0) {
+        list.innerHTML = '<p>No employees added yet.</p>';
+        return;
+      }
+      
+      employees.forEach((emp, index) => {
+        // Add to dropdown
+        const opt = document.createElement("option");
+        opt.value = index;
+        opt.textContent = emp.name;
+        select.appendChild(opt);
+        
+        // Add to list
+        const empItem = document.createElement("div");
+        empItem.className = "employee-item";
+        empItem.innerHTML = `
+          <div class="employee-info">
+            <div class="employee-name">${emp.name}</div>
+            <div class="employee-details">₹${emp.salaryPerHour}/hr | Min ${emp.minimumHours} hrs/day</div>
+          </div>
+          <div class="employee-status" id="status-${emp.id}">
+            <div class="status-circle inactive">
+              <div class="status-time">00:00:00</div>
+            </div>
+            <div class="status-salary">₹0.00</div>
+            <button class="employee-mark-out" onclick="markOutDirectly('${emp.id}')">🔴 OUT</button>
+            <button class="employee-mark-in" onclick="markInDirectly('${emp.id}')">🟢 IN</button>
+          </div>
+        `;
+        list.appendChild(empItem);
+      });
+
+      // Check for any active sessions (marked in but not out)
+      checkActiveSessions();
+      updateAllEmployeeStatuses();
+    }
+
+    // Mark IN directly from employee list
+    function markInDirectly(employeeId) {
+      const employee = employees.find(emp => emp.id === employeeId);
+      if (!employee) return;
+      
+      const now = new Date();
+      
+      // Check if already marked in today
+      const todayRecord = attendanceRecords.find(record => 
+        record.employeeId === employee.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (todayRecord) {
+        alert(`${employee.name} is already marked IN today at ${new Date(todayRecord.inTime).toLocaleTimeString()}`);
+        return;
+      }
+      
+      const newRecord = {
+        id: Date.now().toString(),
+        employeeId: employee.id,
+        employeeName: employee.name,
+        inTime: now.toISOString(),
+        outTime: null,
+        salaryPerHour: employee.salaryPerHour,
+        minimumHours: employee.minimumHours
+      };
+      
+      attendanceRecords.push(newRecord);
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      currentInTime = now;
+      currentEmployee = employee;
+      startLiveTracker();
+      startEmployeeTimer(employee, now);
+      updateCurrentStatus(employee.name, true);
+      showResult(employee, newRecord);
+      
+      // Update buttons
+      updateEmployeeButtons(employee.id, true);
+    }
+
+    // Mark OUT directly from employee list
+    function markOutDirectly(employeeId) {
+      const employee = employees.find(emp => emp.id === employeeId);
+      if (!employee) return;
+      
+      const now = new Date();
+      
+      // Find today's IN record without OUT
+      const todayRecord = attendanceRecords.find(record => 
+        record.employeeId === employee.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (!todayRecord) {
+        alert(`${employee.name} is not marked IN today`);
+        return;
+      }
+      
+      // Update the record
+      todayRecord.outTime = now.toISOString();
+      
+      // Calculate worked time
+      const inTime = new Date(todayRecord.inTime);
+      const outTime = now;
+      const workedMilliseconds = outTime - inTime;
+      const workedHours = workedMilliseconds / (1000 * 60 * 60);
+      const workedMinutes = workedHours * 60;
+      
+      // Calculate salary
+      const salaryToday = workedHours * employee.salaryPerHour;
+      
+      // Calculate overtime/penalty
+      let overtimeMinutes = 0;
+      let penaltyMinutes = 0;
+      
+      if (workedHours > employee.minimumHours) {
+        overtimeMinutes = (workedHours - employee.minimumHours) * 60;
+      } else if (workedHours < employee.minimumHours) {
+        penaltyMinutes = (employee.minimumHours - workedHours) * 60;
+      }
+      
+      // Update record with calculations
+      todayRecord.workedHours = workedHours;
+      todayRecord.workedMinutes = workedMinutes;
+      todayRecord.salaryToday = salaryToday;
+      todayRecord.overtimeMinutes = overtimeMinutes;
+      todayRecord.penaltyMinutes = penaltyMinutes;
+      
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      // Update the employee display with final values
+      const statusElement = document.getElementById(`status-${employee.id}`);
+      updateEmployeeDisplay(employee, inTime, outTime, statusElement, false);
+      
+      // Stop the live timer if this was the current employee
+      if (currentEmployee && currentEmployee.id === employee.id) {
+        stopLiveTracker();
+      }
+      
+      // Stop the individual employee timer
+      if (employeeTimers[employee.id]) {
+        clearInterval(employeeTimers[employee.id]);
+        delete employeeTimers[employee.id];
+      }
+      
+      updateCurrentStatus(employee.name, false);
+      showResult(employee, todayRecord);
+      
+      // Update buttons
+      updateEmployeeButtons(employee.id, false);
+    }
+
+    // Update employee buttons (IN/OUT)
+    function updateEmployeeButtons(employeeId, isIn) {
+      const statusElement = document.getElementById(`status-${employeeId}`);
+      if (!statusElement) return;
+      
+      const markOutBtn = statusElement.querySelector('.employee-mark-out');
+      const markInBtn = statusElement.querySelector('.employee-mark-in');
+      
+      if (isIn) {
+        markOutBtn.style.display = 'block';
+        markInBtn.style.display = 'none';
+      } else {
+        markOutBtn.style.display = 'none';
+        markInBtn.style.display = 'block';
+      }
+    }
+
+    // Update status for all employees
+    function updateAllEmployeeStatuses() {
+      const now = new Date();
+      const today = now.toDateString();
+      
+      employees.forEach(emp => {
+        // Find today's records for this employee
+        const todayRecords = attendanceRecords.filter(record => 
+          record.employeeId === emp.id && 
+          new Date(record.inTime).toDateString() === today
+        );
+        
+        if (todayRecords.length > 0) {
+          const lastRecord = todayRecords[todayRecords.length - 1];
+          const statusElement = document.getElementById(`status-${emp.id}`);
+          
+          if (lastRecord.outTime) {
+            // Employee is clocked out - show final values
+            updateEmployeeDisplay(
+              emp, 
+              new Date(lastRecord.inTime), 
+              new Date(lastRecord.outTime), 
+              statusElement, 
+              false
+            );
+            updateEmployeeButtons(emp.id, false);
+          } else {
+            // Employee is currently clocked in - start live timer
+            startEmployeeTimer(emp, new Date(lastRecord.inTime));
+            updateEmployeeButtons(emp.id, true);
+          }
+        } else {
+          updateEmployeeButtons(emp.id, false);
+        }
+      });
+    }
+
+    // Start timer for individual employee
+    function startEmployeeTimer(employee, inTime) {
+      const statusElement = document.getElementById(`status-${employee.id}`);
+      if (!statusElement) return;
+      
+      const circle = statusElement.querySelector('.status-circle');
+      const timeDisplay = statusElement.querySelector('.status-time');
+      const salaryDisplay = statusElement.querySelector('.status-salary');
+      
+      circle.classList.remove('inactive');
+      circle.classList.add('active');
+      
+      // Stop any existing timer for this employee
+      if (employeeTimers[employee.id]) {
+        clearInterval(employeeTimers[employee.id]);
+      }
+      
+      // Update immediately
+      updateEmployeeTimer(employee, inTime, timeDisplay, salaryDisplay, circle);
+      
+      // Set interval for continuous updates
+      employeeTimers[employee.id] = setInterval(() => {
+        updateEmployeeTimer(employee, inTime, timeDisplay, salaryDisplay, circle);
+      }, 1000);
+    }
+
+    // Update employee timer display
+    function updateEmployeeTimer(employee, inTime, timeDisplay, salaryDisplay, circle) {
+      const now = new Date();
+      const diffMs = now - inTime;
+      const diffSec = diffMs / 1000;
+      const diffHours = diffSec / 3600;
+      
+      // Update time display
+      const hours = Math.floor(diffSec / 3600);
+      const minutes = Math.floor((diffSec % 3600) / 60);
+      const seconds = Math.floor(diffSec % 60);
+      timeDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update salary display
+      const earnedAmount = diffHours * employee.salaryPerHour;
+      salaryDisplay.textContent = `₹${earnedAmount.toFixed(2)}`;
+      
+      // Update progress circle
+      if (employee.minimumHours > 0) {
+        const progressPercent = Math.min((diffHours / employee.minimumHours) * 100, 100);
+        circle.style.background = `conic-gradient(#2ecc71 ${progressPercent}%, #ecf0f1 ${progressPercent}% 100%)`;
+      }
+    }
+
+    // Update employee display with static values (for clocked-out employees)
+    function updateEmployeeDisplay(employee, inTime, outTime, statusElement, isActive) {
+      const circle = statusElement.querySelector('.status-circle');
+      const timeDisplay = statusElement.querySelector('.status-time');
+      const salaryDisplay = statusElement.querySelector('.status-salary');
+      
+      // Calculate worked time
+      const diffMs = outTime - inTime;
+      const diffSec = diffMs / 1000;
+      const diffHours = diffSec / 3600;
+      
+      // Update time display
+      const hours = Math.floor(diffSec / 3600);
+      const minutes = Math.floor((diffSec % 3600) / 60);
+      const seconds = Math.floor(diffSec % 60);
+      timeDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update salary display
+      const earnedAmount = diffHours * employee.salaryPerHour;
+      salaryDisplay.textContent = `₹${earnedAmount.toFixed(2)}`;
+      
+      // Update circle status
+      circle.classList.remove('active');
+      circle.classList.add('inactive');
+      
+      // Update progress circle
+      if (employee.minimumHours > 0) {
+        const progressPercent = Math.min((diffHours / employee.minimumHours) * 100, 100);
+        circle.style.background = `conic-gradient(${isActive ? '#2ecc71' : '#e74c3c'} ${progressPercent}%, #ecf0f1 ${progressPercent}% 100%)`;
+      }
+    }
+
+    // Check for active sessions on load
+    function checkActiveSessions() {
+      const now = new Date();
+      const today = now.toDateString();
+      
+      attendanceRecords.forEach(record => {
+        if (!record.outTime && new Date(record.inTime).toDateString() === today) {
+          const employee = employees.find(emp => emp.id === record.employeeId);
+          if (employee) {
+            currentInTime = new Date(record.inTime);
+            currentEmployee = employee;
+            startLiveTracker();
+            updateCurrentStatus(employee.name, true);
+          }
+        }
+      });
+    }
+
+    // Start live tracker
+    function startLiveTracker() {
+      document.getElementById("liveTracker").style.display = "flex";
+      
+      if (liveTimerInterval) {
+        clearInterval(liveTimerInterval);
+      }
+      
+      liveTimerInterval = setInterval(updateLiveTracker, 100);
+      updateLiveTracker(); // Initial call
+    }
+
+    // Update live tracker display
+    function updateLiveTracker() {
+      if (!currentInTime || !currentEmployee) return;
+      
+      const now = new Date();
+      const diffMs = now - currentInTime;
+      const diffSec = diffMs / 1000;
+      const diffHours = diffSec / 3600;
+      
+      // Update time display
+      const hours = Math.floor(diffSec / 3600);
+      const minutes = Math.floor((diffSec % 3600) / 60);
+      const seconds = Math.floor(diffSec % 60);
+      
+      document.getElementById("timeValue").textContent = [
+        hours.toString().padStart(2, '0'),
+        minutes.toString().padStart(2, '0'),
+        seconds.toString().padStart(2, '0')
+      ].join(':');
+      
+      // Update salary display
+      const earnedAmount = diffHours * currentEmployee.salaryPerHour;
+      document.getElementById("salaryValue").textContent = `₹${earnedAmount.toFixed(2)}`;
+      
+      // Update progress bar (based on minimum hours)
+      if (currentEmployee.minimumHours > 0) {
+        const progressPercent = Math.min((diffHours / currentEmployee.minimumHours) * 100, 100);
+        document.getElementById("progressBar").style.width = `${progressPercent}%`;
+      }
+    }
+
+    // Stop live tracker
+    function stopLiveTracker() {
+      if (liveTimerInterval) {
+        clearInterval(liveTimerInterval);
+        liveTimerInterval = null;
+      }
+      document.getElementById("liveTracker").style.display = "none";
+      document.getElementById("progressBar").style.width = "0%";
+      currentInTime = null;
+      currentEmployee = null;
+    }
+
+    // Update current status display
+    function updateCurrentStatus(name, isIn) {
+      const statusElement = document.getElementById("currentStatus");
+      statusElement.className = `current-status status-${isIn ? 'in' : 'out'}`;
+      statusElement.textContent = isIn 
+        ? `🟢 ${name} is currently CLOCKED IN`
+        : `🔴 ${name} is currently CLOCKED OUT`;
+    }
+
+    // ➕ Add New Employee
+    function addEmployee() {
+      const name = document.getElementById("name").value.trim();
+      const salaryPerHour = parseFloat(document.getElementById("salaryPerHour").value);
+      const minimumHours = parseFloat(document.getElementById("minimumHours").value);
+
+      if (!name || isNaN(salaryPerHour) || isNaN(minimumHours)) {
+        alert("Please fill all fields with valid values");
+        return;
+      }
+
+      const newEmployee = {
+        id: Date.now().toString(),
+        name,
+        salaryPerHour,
+        minimumHours: minimumHours
+      };
+
+      employees.push(newEmployee);
+      localStorage.setItem('employees', JSON.stringify(employees));
+      
+      alert(`✅ Employee added: ${name}`);
+      
+      // Clear form
+      document.getElementById("name").value = "";
+      document.getElementById("salaryPerHour").value = "";
+      document.getElementById("minimumHours").value = "";
+      
+      loadEmployees();
+    }
+
+    // 🟢 Mark IN
+    function markIn() {
+      const selectedIndex = document.getElementById("employeeSelect").value;
+      if (!selectedIndex) return alert("Please select employee");
+      
+      const employee = employees[selectedIndex];
+      const now = new Date();
+      
+      // Check if already marked in today
+      const todayRecord = attendanceRecords.find(record => 
+        record.employeeId === employee.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (todayRecord) {
+        alert(`${employee.name} is already marked IN today at ${new Date(todayRecord.inTime).toLocaleTimeString()}`);
+        return;
+      }
+      
+      const newRecord = {
+        id: Date.now().toString(),
+        employeeId: employee.id,
+        employeeName: employee.name,
+        inTime: now.toISOString(),
+        outTime: null,
+        salaryPerHour: employee.salaryPerHour,
+        minimumHours: employee.minimumHours
+      };
+      
+      attendanceRecords.push(newRecord);
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      currentInTime = now;
+      currentEmployee = employee;
+      startLiveTracker();
+      startEmployeeTimer(employee, now);
+      updateCurrentStatus(employee.name, true);
+      showResult(employee, newRecord);
+      
+      // Update buttons
+      updateEmployeeButtons(employee.id, true);
+    }
+
+    // 🔴 Mark OUT
+    function markOut() {
+      const selectedIndex = document.getElementById("employeeSelect").value;
+      if (!selectedIndex) return alert("Please select employee");
+      
+      const employee = employees[selectedIndex];
+      const now = new Date();
+      
+      // Find today's IN record without OUT
+      const todayRecord = attendanceRecords.find(record => 
+        record.employeeId === employee.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (!todayRecord) {
+        alert(`${employee.name} is not marked IN today`);
+        return;
+      }
+      
+      // Update the record
+      todayRecord.outTime = now.toISOString();
+      
+      // Calculate worked time
+      const inTime = new Date(todayRecord.inTime);
+      const outTime = now;
+      const workedMilliseconds = outTime - inTime;
+      const workedHours = workedMilliseconds / (1000 * 60 * 60);
+      const workedMinutes = workedHours * 60;
+      
+      // Calculate salary
+      const salaryToday = workedHours * employee.salaryPerHour;
+      
+      // Calculate overtime/penalty
+      let overtimeMinutes = 0;
+      let penaltyMinutes = 0;
+      
+      if (workedHours > employee.minimumHours) {
+        overtimeMinutes = (workedHours - employee.minimumHours) * 60;
+      } else if (workedHours < employee.minimumHours) {
+        penaltyMinutes = (employee.minimumHours - workedHours) * 60;
+      }
+      
+      // Update record with calculations
+      todayRecord.workedHours = workedHours;
+      todayRecord.workedMinutes = workedMinutes;
+      todayRecord.salaryToday = salaryToday;
+      todayRecord.overtimeMinutes = overtimeMinutes;
+      todayRecord.penaltyMinutes = penaltyMinutes;
+      
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      // Update the employee display with final values
+      const statusElement = document.getElementById(`status-${employee.id}`);
+      updateEmployeeDisplay(employee, inTime, outTime, statusElement, false);
+      
+      // Stop the live timer if this was the current employee
+      if (currentEmployee && currentEmployee.id === employee.id) {
+        stopLiveTracker();
+      }
+      
+      // Stop the individual employee timer
+      if (employeeTimers[employee.id]) {
+        clearInterval(employeeTimers[employee.id]);
+        delete employeeTimers[employee.id];
+      }
+      
+      updateCurrentStatus(employee.name, false);
+      showResult(employee, todayRecord);
+      
+      // Update buttons
+      updateEmployeeButtons(employee.id, false);
+    }
+
+    // 📊 Show Result
+    function showResult(employee, record) {
+      const inTime = new Date(record.inTime);
+      const outTime = record.outTime ? new Date(record.outTime) : null;
+      
+      let resultHTML = `
+        <strong>${employee.name}'s Attendance Record</strong><br/>
+        🆔 Employee ID: ${employee.id}<br/>
+        🕒 IN Time: ${inTime.toLocaleTimeString()} (${inTime.toLocaleDateString()})<br/>
+      `;
+      
+      if (outTime) {
+        resultHTML += `
+          🕒 OUT Time: ${outTime.toLocaleTimeString()}<br/>
+          ⏱️ Worked Hours: ${record.workedHours?.toFixed(2) || 0} hours (${record.workedMinutes?.toFixed(0) || 0} minutes)<br/>
+          💰 Salary Today: ₹${record.salaryToday?.toFixed(2) || 0}<br/>
+        `;
+        
+        if (record.overtimeMinutes > 0) {
+          resultHTML += `➕ Overtime: <span class="highlight">${record.overtimeMinutes.toFixed(0)} mins</span><br/>`;
+        }
+        
+        if (record.penaltyMinutes > 0) {
+          resultHTML += `➖ Penalty: <span class="highlight">${record.penaltyMinutes.toFixed(0)} mins</span><br/>`;
+        }
+        
+        if (record.overtimeMinutes === 0 && record.penaltyMinutes === 0) {
+          resultHTML += `✔️ Worked exactly required hours<br/>`;
+        }
+      } else {
+        resultHTML += `
+          🔴 Currently marked IN<br/>
+          ℹ️ Mark OUT to calculate worked hours and salary
+        `;
+      }
+      
+      document.getElementById("result").innerHTML = resultHTML;
+    }
+
+    // Sample data for first-time users
+    function initializeSampleData() {
+      if (employees.length === 0) {
+        employees = [
+          {
+            id: "1",
+            name: "John Doe",
+            salaryPerHour: 250,
+            minimumHours: 8
+          },
+          {
+            id: "2",
+            name: "Jane Smith",
+            salaryPerHour: 300,
+            minimumHours: 7.5
+          }
+        ];
+        localStorage.setItem('employees', JSON.stringify(employees));
+      }
+    }
+
+    // 🔃 Initial Load
+    initializeSampleData();
+    loadEmployees();
+  </script>
+</body>
+</html>
